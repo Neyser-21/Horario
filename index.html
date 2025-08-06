@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horario Semanal - Carrera de Ingeniería</title>
+    <style>
+        @media print {
+            body { margin: 0; }
+            .no-print { display: none; }
+            .page-break { page-break-after: always; }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .schedule-table th {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 15px 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .schedule-table td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+            vertical-align: top;
+        }
+        
+        .schedule-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .schedule-table tr:hover {
+            background-color: #e3f2fd;
+            transition: background-color 0.3s ease;
+        }
+        
+        .time-slot {
+            font-weight: bold;
+            background: linear-gradient(135deg, #bdc3c7, #95a5a6);
+            color: #2c3e50;
+        }
+        
+        .trabajo { background-color: #fff3cd; border-left: 4px solid #ffc107; }
+        .clase-vivo { background-color: #d4edda; border-left: 4px solid #28a745; font-weight: bold; }
+        .estudio { background-color: #cce5ff; border-left: 4px solid #007bff; }
+        .revision { background-color: #f8d7da; border-left: 4px solid #dc3545; }
+        .libre { background-color: #e2e3e5; border-left: 4px solid #6c757d; }
+        .descanso { background-color: #d1ecf1; border-left: 4px solid #17a2b8; }
+        .extra { background-color: #ffeaa7; border-left: 4px solid #fdcb6e; }
+        
+        .summary {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #3498db;
+        }
+        
+        .summary-card h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .summary-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .summary-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .summary-card li:last-child {
+            border-bottom: none;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 30px 0;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 10px;
+        }
+        
+        .notes {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .notes h3 {
+            color: #856404;
+            margin-top: 0;
+        }
+        
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .print-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Horario Académico Personalizado</h1>
+            <p>Carrera de Ingeniería - Organización Semanal Optimizada</p>
+        </div>
+        
+        <div class="content">
+            <div class="legend">
+                <div class="legend-item trabajo">
+                    <div class="legend-color trabajo"></div>
+                    <span>Trabajo</span>
+                </div>
+                <div class="legend-item clase-vivo">
+                    <div class="legend-color clase-vivo"></div>
+                    <span>Clases en Vivo</span>
+                </div>
+                <div class="legend-item estudio">
+                    <div class="legend-color estudio"></div>
+                    <span>Estudio Individual</span>
+                </div>
+                <div class="legend-item revision">
+                    <div class="legend-color revision"></div>
+                    <span>Revisión/Repaso</span>
+                </div>
+                <div class="legend-item extra">
+                    <div class="legend-color extra"></div>
+                    <span>Actividad Extra</span>
+                </div>
+                <div class="legend-item descanso">
+                    <div class="legend-color descanso"></div>
+                    <span>Tiempo Personal/Pareja</span>
+                </div>
+                <div class="legend-item libre">
+                    <div class="legend-color libre"></div>
+                    <span>Tiempo Libre</span>
+                </div>
+            </div>
+
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Lunes</th>
+                        <th>Martes</th>
+                        <th>Miércoles</th>
+                        <th>Jueves</th>
+                        <th>Viernes</th>
+                        <th>Sábado</th>
+                        <th>Domingo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="time-slot">5:00-9:00</td>
+                        <td class="trabajo">Trabajo + Desayuno</td>
+                        <td class="trabajo">Trabajo + Desayuno</td>
+                        <td class="trabajo">Trabajo + Desayuno</td>
+                        <td class="trabajo">Trabajo + Desayuno</td>
+                        <td class="trabajo">Trabajo + Desayuno</td>
+                        <td class="trabajo">Trabajo + Desayuno</td>
+                        <td class="descanso">Descanso/Tiempo Personal</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">9:00-10:30</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="estudio">Lógica de IA (1.5h)</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="estudio">Lógica de IA (1.5h)</td>
+                        <td class="estudio">Repaso General</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">10:30-12:00</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="estudio">Desarrollo Backend (1.5h)</td>
+                        <td class="revision">Revisión de Materias</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">12:00-13:30</td>
+                        <td class="libre">Almuerzo/Libre</td>
+                        <td class="libre">Almuerzo/Libre</td>
+                        <td class="extra">Actividad Extra (12-2pm)</td>
+                        <td class="libre">Almuerzo/Libre</td>
+                        <td class="libre">Almuerzo/Libre</td>
+                        <td class="libre">Almuerzo/Libre</td>
+                        <td class="extra">Act. Extra Grabada (10-12pm)</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">13:30-15:00</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="extra trabajo">Act. Extra + Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="libre">Tiempo Libre</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">15:00-17:00</td>
+                        <td class="revision">Repaso Inglés/Desarrollo Web</td>
+                        <td class="revision">Repaso Diseño Apps Web</td>
+                        <td class="revision">Repaso Microcomputadoras</td>
+                        <td class="revision">Repaso Programación I</td>
+                        <td class="revision">Revisión General</td>
+                        <td class="descanso">Tiempo Personal</td>
+                        <td class="libre">Tiempo Libre</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">17:00-18:00</td>
+                        <td class="clase-vivo">Desarrollo Web (5-7pm)</td>
+                        <td class="descanso">Tiempo Personal/Pareja</td>
+                        <td class="clase-vivo">Desarrollo Web (5-7pm)</td>
+                        <td class="descanso">Tiempo Personal/Pareja</td>
+                        <td class="descanso">Tiempo Personal/Pareja</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                        <td class="libre">Tiempo Libre</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">18:00-19:00</td>
+                        <td class="clase-vivo trabajo">Desarrollo Web + Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="clase-vivo trabajo">Desarrollo Web + Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="trabajo">Trabajo</td>
+                        <td class="libre">Tiempo Libre</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">19:00-20:00</td>
+                        <td class="descanso">Cena/Tiempo Personal</td>
+                        <td class="clase-vivo">Diseño Apps Web (7-9pm)</td>
+                        <td class="clase-vivo">Microcomputadoras (7-9pm)</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                        <td class="descanso">Tiempo Personal</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                        <td class="libre">Tiempo Libre</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">20:00-21:00</td>
+                        <td class="clase-vivo">Inglés (8-10pm)</td>
+                        <td class="clase-vivo">Diseño Apps Web (7-9pm)</td>
+                        <td class="clase-vivo">Microcomputadoras (7-9pm)</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                        <td class="descanso">Tiempo Personal</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                        <td class="libre">Tiempo Libre</td>
+                    </tr>
+                    <tr>
+                        <td class="time-slot">21:00-23:00</td>
+                        <td class="clase-vivo">Inglés (8-10pm)</td>
+                        <td class="descanso">Tiempo Personal/Pareja</td>
+                        <td class="descanso">Tiempo Personal/Pareja</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                        <td class="clase-vivo">Programación I (9-11pm)</td>
+                        <td class="descanso">Tiempo con Pareja</td>
+                        <td class="libre">Tiempo Libre</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>⏰ Distribución Semanal</h3>
+                    <ul>
+                        <li><strong>Trabajo:</strong> 36 horas/semana (6h × 6 días)</li>
+                        <li><strong>Clases en vivo:</strong> 12 horas/semana</li>
+                        <li><strong>Estudio individual:</strong> 25 horas/semana</li>
+                        <li><strong>Tiempo personal/pareja:</strong> 20+ horas/semana</li>
+                        <li><strong>Domingo completo libre</strong></li>
+                    </ul>
+                </div>
+
+                <div class="summary-card">
+                    <h3>📖 Plan de Estudio Diario</h3>
+                    <ul>
+                        <li><strong>Desarrollo Backend:</strong> 3h diarias (L-V + sábado)</li>
+                        <li><strong>Lógica de IA:</strong> 1.5h diarias (Ma, V + flexibilidad)</li>
+                        <li><strong>Repaso de materias:</strong> 2h diarias antes de clases</li>
+                        <li><strong>Actividad extra:</strong> Mi en vivo o Do grabada + 20min repaso</li>
+                    </ul>
+                </div>
+
+                <div class="summary-card">
+                    <h3>💡 Estrategias de Optimización</h3>
+                    <ul>
+                        <li><strong>Mañanas productivas:</strong> Materias complejas (Backend, IA)</li>
+                        <li><strong>Tardes:</strong> Repaso antes de clases en vivo</li>
+                        <li><strong>Sábados:</strong> Revisión general y repaso</li>
+                        <li><strong>Domingo:</strong> Descanso total del estudio regular</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="notes">
+                <h3>📝 Notas Importantes</h3>
+                <p><strong>Flexibilidad:</strong> Si un día no puedes estudiar Lógica de IA, puedes compensar el sábado o distribuir el tiempo en la semana siguiente.</p>
+                
+                <p><strong>Actividad Extra:</strong> Tienes la opción de verla en vivo los miércoles de 12-2pm o los domingos de 10-12pm (grabada). Los repasos de 20 minutos pueden intercalarse en los tiempos libres.</p>
+                
+                <p><strong>Tiempo de Pareja:</strong> Planificado principalmente en tardes/noches libres y domingos completos.</p>
+                
+                <p><strong>Emergencias:</strong> Los viernes por la tarde y sábados tienen algo de flexibilidad para ajustar estudios atrasados.</p>
+                
+                <p><strong>Descanso:</strong> Domingo es tu día de descanso completo del estudio, dedicado a actividades personales y tiempo con tu pareja.</p>
+            </div>
+        </div>
+    </div>
+
+    <button class="print-btn no-print" onclick="window.print()">🖨️ Imprimir PDF</button>
+
+    <script>
+        // Agregar funcionalidad para hacer el horario más interactivo
+        document.addEventListener('DOMContentLoaded', function() {
+            const cells = document.querySelectorAll('.schedule-table td:not(.time-slot)');
+            
+            cells.forEach(cell => {
+                cell.addEventListener('click', function() {
+                    // Resaltar la celda seleccionada
+                    cells.forEach(c => c.style.transform = 'scale(1)');
+                    this.style.transform = 'scale(1.05)';
+                    this.style.transition = 'transform 0.2s ease';
+                    
+                    // Restaurar después de 1 segundo
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 1000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
